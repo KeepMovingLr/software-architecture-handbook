@@ -1,8 +1,22 @@
-# Numbers You Must Know
+# Region, Available Zone, Cross-rgion, Cross-AZ
+**Region** = a geographic area (Virginia), **AZ** = a separate physical facility within that area, **Cross-region** = entirely different geographic areas (Virginia to Frankfurt). That's why the latency tiers are so different: sub-ms within an AZ (same building), 1-2ms cross-AZ (across town on dedicated fiber), 50-200ms+ cross-region (across an ocean).
 
-| Components | Metrics | When to scale |
-| -------- | -------- | -------- |
-|          |          |          |
-|          |          |          |
-|          |          |          |
-|          |          |          |
+**Region** → contains multiple **AZs** → each AZ is one or more **data centers**
+
+A **data center** is the most granular unit — a physical building with servers, power, cooling.
+
+An **AZ** is what AWS exposes to you. It might be a single data center or a cluster of 2-3 data centers that are right next to each other (within a couple kilometers) and connected with redundant low-latency links. From your perspective as a user, an AZ behaves as a single failure domain — AWS treats the underlying data centers within one AZ as one unit. If AWS says `use1-az1`, you don't know or care whether that's one building or three buildings on the same campus.
+
+A **Region** (`us-east-1`) groups multiple AZs that are geographically close enough for low-latency communication but far enough apart that a localized disaster won't take out more than one.
+
+# Numbers(as date of 2026)
+| **<font style="color:rgb(99, 115, 129);">Component</font>** | **<font style="color:rgb(99, 115, 129);">Key Metrics (T, C, L, S)</font>** | **<font style="color:rgb(99, 115, 129);">When to Scale</font>** |
+| :--- | :--- | :--- |
+| **<font style="color:rgb(33, 43, 54);">Caching</font>** | **<font style="color:rgb(99, 115, 129);">Throughput</font>**<br/>+ <font style="color:rgb(99, 115, 129);">100k+ operations/second</font><br/>**<font style="color:rgb(99, 115, 129);">Latency</font>**<br/>+ <font style="color:rgb(99, 115, 129);">Reads: < 1ms within the same AZ</font><br/>+ <font style="color:rgb(99, 115, 129);">Writes: 1-2ms for cross AZ writes within the same region</font><br/>**<font style="color:rgb(99, 115, 129);">Storage</font>**<br/>+ **<font style="color:rgb(99, 115, 129);">Up to 1TB</font>** | <font style="color:rgb(99, 115, 129);">- Hit rate < 80%   </font><font style="color:rgb(99, 115, 129);">- Latency > 1ms   </font><font style="color:rgb(99, 115, 129);">- Memory usage > 80%   </font><font style="color:rgb(99, 115, 129);">- Cache churn/thrashing</font> |
+| **<font style="color:rgb(33, 43, 54);">Databases</font>** | **<font style="color:rgb(99, 115, 129);">Throughput</font>**<br/>+ <font style="color:rgb(99, 115, 129);">Read throughput: "Up to 50k TPS" </font><br/>+ <font style="color:rgb(99, 115, 129);">Write throughput: "10-20k TPS</font><br/>**<font style="color:rgb(99, 115, 129);">Connections</font>**<br/>+ <font style="color:rgb(99, 115, 129);">5-20k concurrent connections, depending on database and instance type</font><br/>**<font style="color:rgb(99, 115, 129);">Latency</font>**<br/>+ Reads: 1-5ms cached, 5-30ms disk<br/>+ Writes: 5-15ms commit<br/>**<font style="color:rgb(99, 115, 129);">Storage</font>**<br/>+ <font style="color:rgb(99, 115, 129);">64 TiB+ storage</font> | <font style="color:rgb(99, 115, 129);">- Write throughput > 10k TPS   </font><font style="color:rgb(99, 115, 129);">- Read latency > 5ms uncached   </font><font style="color:rgb(99, 115, 129);">- Geographic distribution needs</font> |
+| **<font style="color:rgb(33, 43, 54);">App Servers</font>** | **<font style="color:rgb(99, 115, 129);">Throughput</font>**<br/>+ depends on the service<br/>**<font style="color:rgb(99, 115, 129);">Connections</font>**<br/>+ <font style="color:rgb(99, 115, 129);">100k+ concurrent connections</font><br/>**<font style="color:rgb(99, 115, 129);">Latency</font>**<br/>+ depends on the service<br/>**<font style="color:rgb(99, 115, 129);">Storage</font>**<br/>+ <font style="color:rgb(99, 115, 129);">64-512GB RAM standard, up to 2TB</font> | <font style="color:rgb(99, 115, 129);">- CPU > 70% utilization   </font><font style="color:rgb(99, 115, 129);">- Response latency > SLA   </font><font style="color:rgb(99, 115, 129);">- Connections near 100k/instance   </font><font style="color:rgb(99, 115, 129);">- Memory > 80%</font> |
+| **<font style="color:rgb(33, 43, 54);">Message Queues</font>** | **<font style="color:rgb(99, 115, 129);">Throughput</font>**<br/>+ <font style="color:rgb(99, 115, 129);">Up to 1 million msgs/sec per broker</font><br/>**<font style="color:rgb(99, 115, 129);">Latency</font>**<br/>+ <font style="color:rgb(99, 115, 129);">Sub - 5ms end-to-end latency(ACK=1)</font><br/>+ <font style="color:rgb(99, 115, 129);">5ms - 15ms+ ACK=all</font><br/>**<font style="color:rgb(99, 115, 129);">Storage</font>**<br/>+ <font style="color:rgb(99, 115, 129);">Up to 50TB storage</font> | <font style="color:rgb(99, 115, 129);">- Throughput near 800k msgs/sec   </font><font style="color:rgb(99, 115, 129);">- Partition count ~200k per cluster   </font><font style="color:rgb(99, 115, 129);">- Growing consumer lag</font> |
+
+
+
+
